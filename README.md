@@ -58,7 +58,7 @@ Each section of input is started by a keyword, and ended via keyword_end. The tw
 
 Any field names are keywords so they should only be at the start of a line.  For fields that require multi-line input, use `field <<end_tag`, and type the multi-line inputs line by line, ending with `end_tag`. End tags should be a unique string of letters (A-Z, a-z, also including underscores) that aren't used in your input (use the examples above for reference). There should be no space after the "<<". If there is no end tag after "<<", an error is thrown. It is assumed that each line in a multi-line input ends with a \n. Keywords within a multi-line input are not interpreted.
 
-File names can not have the '/' character or be '.' or "..", so any `file` or `files` field must only be the name of the file as it is named in the directory this grader is run from. Commands however, should contain './' or any necessary directory references to refer to its own files required for the command it is running.
+File names can not have the '/' character or be '.' or "..", so any `file` or `files` field must only be the name of the file as it is named in the directory this grader is run from. Commands however, should contain './' or any necessary directory references to refer to its own files required for the command it is running. The number of files is limited to 50.
 
 In cases where a .txt file uses CRLF line endings, the \r\n is treated as just a \n for our purposes.
 
