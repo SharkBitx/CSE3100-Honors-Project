@@ -94,7 +94,9 @@ For readability, this documentation does not include every edge case for input f
 - Missing section ending keyword (setup_end, test_end)
 - Text outside a section
 
-No spec file or a spec file with no tests will result in an error. A keyword in a wrong section will return an error.
+No spec file or a spec file with no tests will result in an error. A keyword in a wrong section will return an error. 
+
+Note that any file the program you are testing writes to or creates is limited 10 MB by default. This can be altered via MAX_FILE_BYTES in run.h.
 
 If a test fails due to an error, unless the error code matches `expected_exit`, the test automatically fails and receives 0 points. The error text will be captured in stderr.txt and inserted into the output. If the setup section fails due to an error, the error text will be printed to stderr.
 

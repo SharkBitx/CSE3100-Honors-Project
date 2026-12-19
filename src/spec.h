@@ -1,3 +1,8 @@
+#ifndef SPEC_H
+#define SPEC_H
+
+#include "buffer.h"
+
 #define MAX_FILES 50
 
 typedef struct setup_struct {
@@ -9,18 +14,11 @@ typedef struct test_struct {
     char* test_name;
     char* command;
     char* file_names[MAX_FILES];
-    g_buf* stdin;
+    g_buf* input;
     char* expected_files[MAX_FILES];
     int points;
     int timeout;
     setup* test_setup; 
 } test;
 
-typedef struct result_struct {
-    int exit_code;
-    int signal;
-    int timed_out;
-    double elapsed;
-    test* orig_test;
-}res;
-
+#endif
