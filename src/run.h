@@ -1,7 +1,7 @@
 #ifndef RUN_H
 #define RUN_H
 
-#define MAX_FILE_BYTES (10 * 1024 * 1024);
+#define MAX_FILE_BYTES (10 * 1024 * 1024)
 
 typedef struct command_result {
     int exited;

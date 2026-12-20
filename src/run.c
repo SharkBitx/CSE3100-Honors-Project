@@ -8,7 +8,7 @@
 #include <sys/resource.h>
 #include "run.h"
 
-static double current_time() {
+static double current_time(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return ts.tv_sec + ts.tv_nsec / 1e9;
@@ -103,7 +103,7 @@ int run_command(char* in_path, char* out_path, char* err_path, char* sandbox_pat
                     break;
                 }
                 struct timespec wait_delay;
-                wait_delay.tv_nsec = 5.0 * 1e6;
+                wait_delay.tv_nsec = 5000000;
                 wait_delay.tv_sec = 0;
                 nanosleep(&wait_delay, NULL);
             }
