@@ -6,27 +6,39 @@
 
 #define MAX_FILES 50
 
+typedef struct file_list {
+    char* file_names[MAX_FILES];
+    int count;
+} f_list;
+
 typedef struct setup_struct {
-    char* all_file_names[MAX_FILES];
-    char* commands;
+    f_list files;
+    g_buf* commands;
+    int timeout;
 } setup;
 
 typedef struct test_struct {
-    setup* test_setup;
-    res* result;
-    g_buf* input;
+    int spec_line;
     char* test_name;
     char* command;
-    char* file_names[MAX_FILES];
-    int num_files;
-    char* input_file_name;
-    char* expected_output_files[MAX_FILES];
-    int num_expected_output_files;
-    char* expected_text;
-    int expected_exit;
     int points;
     int timeout;
-
+    f_list files;
+    g_buf* input;
+    char* input_file;
+    g_buf* expected;
+    char* expected_output_file;
+    f_list expected_produced_files;
+    int check_expected_exit;
+    int expected_exit_code;
 } test;
+
+typedef struct spec_struct {
+    int setup_completed;
+    setup* spec_setup;
+    test* tests;
+    int test_count;
+    int test_cap;
+} spec;
 
 #endif

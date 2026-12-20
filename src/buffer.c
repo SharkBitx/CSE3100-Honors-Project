@@ -8,15 +8,6 @@
 #include <stdint.h>
 #include "buffer.h"
 
-// #define MIN_BUFFER_CAP 128 // starting buffer capacity
-// #define CHUNK_SIZE (32*1024) // chunk size for reading from fd
-
-// typedef struct growable_buffer {
-//     size_t len; // length
-//     size_t cap; // capacity
-//     char* buf_addr; // buffer pointer
-// } g_buf;
-
 g_buf * init_buffer(void) {
     // creates growable buffer instance, both the buffer and struct get malloced
     char* buffer_address = malloc(sizeof(char) * MIN_BUFFER_CAP);
