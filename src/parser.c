@@ -7,12 +7,12 @@
 #include "parser.h"
 #include "sandbox.h"
 
-int set_error_message(char* message_ptr, size_t message_size, int line_num, char* error_message) {
+static int set_error_message(char* message_ptr, size_t message_size, int line_num, char* error_message) {
     snprintf(message_ptr, message_size, "line %d: %s", line_num, error_message);
     return -1;
 }
 
-size_t trim_trailing_whitespace(char* line, size_t len) {
+static size_t trim_trailing_whitespace(char* line, size_t len) {
     while (len > 0 && (line[len - 1] == ' ' || line[len - 1] == '\t')) {
         len--;
     }
@@ -20,13 +20,13 @@ size_t trim_trailing_whitespace(char* line, size_t len) {
     return len;
 }
 
-int validate_setup(setup *s, char *error_message, size_t message_size, int line_num) {
+static int validate_setup(setup *s, char *error_message, size_t message_size, int line_num) {
     if (s->files.count == 0)
         return set_error_message(error_message, message_size, line_num, "Setup is missing files.");
     return 0;
 }
 
-int validate_test(test* t, char* error_message, size_t message_size, int line_num) {
+static int validate_test(test* t, char* error_message, size_t message_size, int line_num) {
     if (t->test_name == NULL) {
         return set_error_message(error_message, message_size, line_num, "Test is missing test_name.");
     }
@@ -48,7 +48,7 @@ int validate_test(test* t, char* error_message, size_t message_size, int line_nu
     return 0;
 }
 
-int parse_int(char* s, int min, int max, int* out) {
+static int parse_int(char* s, int min, int max, int* out) {
     if (*s == '\0') {
         return -1;
     }
@@ -62,7 +62,7 @@ int parse_int(char* s, int min, int max, int* out) {
     return 0;
 }
 
-int parse_names(char* value, f_list* list, char *error_message, size_t message_size, int line_num) {
+static int parse_names(char* value, f_list* list, char *error_message, size_t message_size, int line_num) {
     if (list->count > 0) {
         return set_error_message(error_message, message_size, line_num, "Duplicate files field.");
     }
@@ -90,7 +90,7 @@ int parse_names(char* value, f_list* list, char *error_message, size_t message_s
     return 0;
 }
 
-int validate_endtag(char* tag) {
+static int validate_endtag(char* tag) {
     if(*tag == '\0') return -1;
     while(*tag) {
         if(!((*tag >='A' && *tag <= 'Z') || (*tag >= 'a' && * tag <= 'z') || (*tag == '_'))) {
@@ -101,7 +101,7 @@ int validate_endtag(char* tag) {
     return 0;
 }
 
-int start_heredoc(char* value, g_buf** target, char** tag, char* error_message, size_t message_size, int line_num) {
+static int start_heredoc(char* value, g_buf** target, char** tag, char* error_message, size_t message_size, int line_num) {
     if (*target != NULL) {
         return set_error_message(error_message, message_size, line_num, "Duplicate field.");
     }
@@ -122,7 +122,7 @@ int start_heredoc(char* value, g_buf** target, char** tag, char* error_message, 
 }
 
 
-void free_list(f_list *l) {
+static void free_list(f_list *l) {
     for (int i = 0; i < l->count; i++) {
         free(l->file_names[i]);
     }
@@ -401,6 +401,7 @@ int parse_spec(char* path, spec* result_spec, char* error_message, size_t messag
                 int exit_code;
                 if(cur_test->check_expected_exit == 1) {
                     rc = set_error_message(error_message, message_size, line_num, "Duplicate exit code.");
+                    break;
                 }
                 rc = parse_int(value, 0, 255, &exit_code);
                 if(rc == -1) {
@@ -424,10 +425,10 @@ int parse_spec(char* path, spec* result_spec, char* error_message, size_t messag
                 }
                 cur_test->input_file = strdup(value);
                 if (cur_test->input_file == NULL) {
-                    rc = set_error_message(error_message, message_size, line_num, "Error during command string initialization.");
+                    rc = set_error_message(error_message, message_size, line_num, "Error during input file string initialization.");
                     break;
                 }
-            } else if(strcmp(key, "expected_output_file") == 0) {
+            } else if(strcmp(key, "expected_output") == 0) {
                 if(*value == '\0') {
                     rc = set_error_message(error_message, message_size, line_num, "No file provided.");
                     break;
@@ -442,7 +443,7 @@ int parse_spec(char* path, spec* result_spec, char* error_message, size_t messag
                 }
                 cur_test->expected_output_file = strdup(value);
                 if (cur_test->expected_output_file == NULL) {
-                    rc = set_error_message(error_message, message_size, line_num, "Error during command string initialization.");
+                    rc = set_error_message(error_message, message_size, line_num, "Error during expected output file string initialization.");
                     break;
                 }
             } else {

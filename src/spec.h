@@ -2,7 +2,6 @@
 #define SPEC_H
 
 #include "buffer.h"
-#include "run.h"
 
 #define MAX_FILES 50
 
