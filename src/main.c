@@ -204,7 +204,7 @@ static int run_test(test* test, int n, char* root_path, char* files_dir, test_ou
         }
         rc = copy_file(file_path, sandbox_path);
         if(rc == -1) {
-            snprintf(error_message, sizeof(error_message), "Require file '%s' is not available: %s",test->files.file_names[i], strerror(errno));
+            snprintf(error_message, sizeof(error_message), "Required file '%s' is not available: %s",test->files.file_names[i], strerror(errno));
             append_text(result->output, error_message);
             return -1;
         }

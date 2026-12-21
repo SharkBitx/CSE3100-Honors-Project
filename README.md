@@ -70,7 +70,7 @@ This section is used to perform any setup required for the other tests. All file
 - `timeout`(optional): contains the number of seconds before a program will automatically timeout. this defaults to 120 seconds. an error is given if a program times out during setup.
 
 ### Test Section
-This section is where tests are specified. All required files for the test should be listed under the `files` field. Each test will have their own sandbox directory in which the provided files are copied from the `files` directory into a `sandbox` directory where the command to be tested can be executed. The stdin, stdout, and stderr of the executed command is routed and captured in stdin.txt, stdout.txt, and stderr.txt for comparison purposes later.  Each test will get their own temp directory in the same temp parent directory as the `files` directory, containing `sandbox`, and the three .txt files. Any program which creates files will create it in the `sandbox` folder, and created. 
+This section is where tests are specified. All required files for the test should be listed under the `files` field. Each test will have their own sandbox directory in which the provided files are copied from the `files` directory into a `sandbox` directory where the command to be tested can be executed. The stdout, and stderr of the executed command is routed and captured in stdout.txt, and stderr.txt for comparison purposes later. Stdin is supplied via stdin.txt. Each test will get their own temp directory in the same temp parent directory as the `files` directory, containing `sandbox`, and the three .txt files. Any program which creates files will create it in the `sandbox` folder. 
 #### Fields
 - `files` (required): contains the names of all files required for the test. fetched from the `files` directory, made from the setup section. can not contain duplicate names
 - `command`(required): contains the command that will be run for the test. typically, this is running a compiled program or something like valgrind. we will then compare this to the expected outputs. note that this is run within the `sandbox` directory. 
@@ -106,8 +106,8 @@ After program execution, the entire temp folder (/tmp/tester-....) will be delet
 ### Temporary Directory Structure
 ```text
 /tmp/tester-XXXXXX
-├── files/              # copy of the base directory with all files
-│   ├── calc.c          # original input files
+├── files/              # copy of the files listed in setup
+│   ├── calculator.c          # original input files
 │   ├── num1.txt
 │   ├── num2.txt
 │   ├── num3.txt
@@ -122,7 +122,7 @@ After program execution, the entire temp folder (/tmp/tester-....) will be delet
 │   |   ├── num1.txt    # all files listed from 'files' are placed here
 │   |   ├── num2.txt
 │   |   ├── calc
-│   │   └── result.txt  # produced by program execution, matched with result.txt from the expected_file field
+│   │   └── result.txt  # produced by program execution, matched with result.txt from the expected_files field
 │   ├── stdin.txt       # copied from input.txt    
 │   ├── stdout.txt
 │   └── stderr.txt
@@ -139,7 +139,7 @@ There is a singular `tests` key whose value is a list of objects, one for each t
 - `max_score`: this integer value is the max score a test can have which should match the value from the `points` field in a test
 - `status`: this is a string which either states "passed" if the test passed, or "failed" if the test failed
 - `name`: this is a string which matches the value of the `test_name` field from the test section
-- `output`: this is a string which differs depending on the `status` of a test. if a test fails, then `output` contains the reason, along with both the stdout and stderr. if a test passes, `output` contains the stdout from the program, not including any files created by the program. Output is size capped to 4096 characters, meaning both stdin and stdout will each have no more than 4096 bytes of data when being returned in results.json. A note saying the data is truncated will appear if the maximum is reached. 
+- `output`: this is a string which differs depending on the `status` of a test. if a test fails, then `output` contains the reason, along with both the stdout and stderr. if a test passes, `output` contains the stdout from the program, not including any files created by the program. Output is size capped to 4096 characters, meaning both stdout and stderr will each have no more than 4096 bytes of data when being returned in results.json. A note saying the data is truncated will appear if the maximum is reached. 
 
 Note that the size cap for `output` is only for the output json file, not when performing the tests. 
 
@@ -174,8 +174,8 @@ Example for reference:
 ```
 
 ## Execution
-Source code is provided via tester.c and can be compiled using gcc. Note that this means the program will only run within the directory the tester executable is located in, which should be the same folder containing all of the input files.
-`gcc tester.c -o tester`
+Source code is provided via tester.c and can be compiled using the provided Makefile. Simply call these after cloning this repo:
+`make` or `make all`
 
 You can also download the executable and attempt to run it on Linux, however compiling on your own system is likely safer. 
 
@@ -185,4 +185,8 @@ Use the following command format for running the tester.
 
 The input text file should contain all the necessary setup and test information. REMEMBER, all files required for tests, setup, etc. should be in the same directory you are executing `tester` in.
 
+Exit codes:
+- `0`: Successfully ran and wrote `results.json`
+- `1`: Error with spec file or couldn't write results
+- `2`: Incorrect arguments
 
